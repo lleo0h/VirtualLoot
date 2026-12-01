@@ -1,5 +1,6 @@
 package com.lunazstudios.virtualloot.integration.cobbleworkers;
 
+import accieo.cobbleworkers.job.definition.CompiledRequirements;
 import accieo.cobbleworkers.job.definition.Condition;
 import accieo.cobbleworkers.job.definition.Requirements;
 import com.cobblemon.mod.common.api.abilities.Ability;
@@ -12,17 +13,34 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
-final class CobbleworkersPokemonRequirements {
+public final class CobbleworkersPokemonRequirements {
+    private static final Map<CompiledRequirements, Requirements> ORIGINAL_REQUIREMENTS =
+        Collections.synchronizedMap(new WeakHashMap<>());
+
     private CobbleworkersPokemonRequirements() {
     }
 
-    static boolean matches(ServerLevel world, Pokemon pokemon, Requirements requirements, boolean hasWater) {
-        return requirements == null
-            || matchesSpecies(pokemon, requirements.getSpecies())
+    // Cobbleworkers' compiled checks require an entity, which virtual pastures do not spawn.
+    public static void remember(CompiledRequirements compiled, Requirements original) {
+        if (compiled != CompiledRequirements.Companion.getNONE()) {
+            ORIGINAL_REQUIREMENTS.put(compiled, original);
+        }
+    }
+
+    static boolean matches(ServerLevel world, Pokemon pokemon, CompiledRequirements compiled, boolean hasWater) {
+        if (compiled == CompiledRequirements.Companion.getNONE()) {
+            return true;
+        }
+        Requirements requirements = ORIGINAL_REQUIREMENTS.get(compiled);
+        return requirements != null
+            && matchesSpecies(pokemon, requirements.getSpecies())
             && matchesTypes(pokemon, requirements.getTypes())
             && matchesAbilities(pokemon, requirements.getAbilities())
             && matchesMoves(pokemon, requirements.getMoves())

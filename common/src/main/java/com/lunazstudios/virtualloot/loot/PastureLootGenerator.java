@@ -7,9 +7,11 @@ import com.cobblemon.mod.common.block.entity.PokemonPastureBlockEntity;
 import com.cobblemon.mod.common.pokemon.Pokemon;
 import com.lunazstudios.virtualloot.config.PastureLootConfig;
 import com.lunazstudios.virtualloot.integration.VirtualPastureInventory;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,9 +82,8 @@ public final class PastureLootGenerator {
 
         ItemStack stack = new ItemStack(item, count);
         if (drop.getComponents() != null) {
-            DataComponentPatch.Builder builder = DataComponentPatch.builder();
-            drop.getComponents().forEach(builder::set);
-            stack.applyComponentsAndValidate(builder.build());
+            DataComponentPatch.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, world.registryAccess()), drop.getComponents())
+                .ifSuccess(stack::applyComponentsAndValidate);
         }
         return stack;
     }

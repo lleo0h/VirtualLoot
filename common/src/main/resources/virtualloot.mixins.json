@@ -11,7 +11,8 @@
   "mixins": [
     "BlockEntityTypeMixin",
     "PokemonPastureBlockEntityMixin",
-    "cobbreeding.VirtualPastureBlockCobbreedingMixin"
+    "cobbreeding.VirtualPastureBlockCobbreedingMixin",
+    "cobbleworkers.RequirementsCompilerMixin"
   ],
   "injectors": {
     "defaultRequire": 1
